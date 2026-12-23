@@ -1,6 +1,6 @@
-*NOTE: Do not use this!  [LazyCell](https://doc.rust-lang.org/std/cell/struct.LazyCell.html) has been standardized and is better!*
-
 # EasyLazy - Lazy initialization made easy
+
+*NOTE: Do not use this!  [LazyCell](https://doc.rust-lang.org/std/cell/struct.LazyCell.html) has been standardized and is better!*
 
 Looking at the available options for lazy initialization, I found that the most
 required jumping through odd, unnecessary hoops.  EasyLazy aims to make lazy
