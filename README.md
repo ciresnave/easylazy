@@ -11,6 +11,7 @@ EasyLazy has only 3 requirements:
 - T must implement Clone
 - T must implement Default with a cheap operation
 - The Lazy variable must be mutable so that it can be initialized
+- The calculation must be Send and Sync
 
 ## Usage
 
@@ -19,6 +20,6 @@ use easylazy::Lazy;
 let mut my_lazy_variable = Lazy::new(Box::new(|| 10));
 // my_lazy_variable is uninitialized here
 assert_eq!(my_lazy_variable.get(), 10);
-my_lazy_variable.get_mut() = 20;
+*my_lazy_variable.get_mut() = 20;
 assert_eq!(my_lazy_variable.get(), 20);
 ```
