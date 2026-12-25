@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 2026-12-25 (allocated by pm-assist; docs, mutation record and workflow action versions, not breaking)
+
+- README claims checked, mutation record added, and the workflow actions moved to their newest major versions.
+
 ## 0.3.0 - 2026-12-24 (allocated by pm-assist; Breaking)
 
 ### Breaking
