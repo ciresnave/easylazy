@@ -4,9 +4,9 @@
 //! required jumping through odd, unnecessary hoops.  EasyLazy aims to make lazy
 //! initialization of a variable lightweight and easy.
 //!
-//! EasyLazy has only 3 requirements:
+//! EasyLazy has only a few requirements:
 //! - T must implement Clone
-//! - T must implement Default with a cheap operation
+//! - T must implement Default
 //! - The Lazy variable must be mutable so that it can be initialized
 //! - The calculation must be Send and Sync
 //!
@@ -109,11 +109,46 @@ pub struct SendRequiresASendClosure;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::sync::atomic::{AtomicUsize, Ordering};
 
     #[test]
     fn get_test() {
         let mut my_lazy_variable = Lazy::new(Box::new(|| 2 + 2));
         assert_eq!(my_lazy_variable.get(), 4);
+    }
+
+    #[test]
+    fn calculation_runs_once_and_not_in_new() {
+        let calls = alloc::sync::Arc::new(AtomicUsize::new(0));
+        let counter = calls.clone();
+        let mut lazy = Lazy::new(Box::new(move || counter.fetch_add(1, Ordering::SeqCst)));
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        lazy.get();
+        lazy.get_mut();
+        lazy.get();
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn a_panicking_calculation_is_run_again() {
+        extern crate std;
+        use std::panic::{catch_unwind, AssertUnwindSafe};
+
+        let calls = alloc::sync::Arc::new(AtomicUsize::new(0));
+        let counter = calls.clone();
+        let mut lazy = Lazy::new(Box::new(move || {
+            let call = counter.fetch_add(1, Ordering::SeqCst);
+            assert!(call > 0, "first call fails");
+            call
+        }));
+        assert!(catch_unwind(AssertUnwindSafe(|| lazy.get())).is_err());
+        assert_eq!(lazy.get(), 1);
+    }
+
+    #[test]
+    fn lazy_of_a_send_sync_value_is_send_sync() {
+        fn send_sync<T: Send + Sync>() {}
+        send_sync::<Lazy<u32>>();
     }
 
     #[test]

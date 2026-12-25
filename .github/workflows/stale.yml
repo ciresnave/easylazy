@@ -7,21 +7,23 @@ name: Mark stale issues and pull requests
 
 on:
   schedule:
-  - cron: '42 6 * * 0'
+    - cron: "42 6 * * 0"
+
+permissions:
+  contents: read
 
 jobs:
   stale:
-
     runs-on: ubuntu-latest
     permissions:
       issues: write
       pull-requests: write
 
     steps:
-    - uses: actions/stale@v5
-      with:
-        repo-token: ${{ secrets.GITHUB_TOKEN }}
-        stale-issue-message: 'Sorry we have not responded to this issue recently.  We are looking into why.'
-        stale-pr-message: 'Sorry we have not dealt with this pull request yet.  We will get to it as soon as possible.'
-        stale-issue-label: 'no-issue-activity'
-        stale-pr-label: 'no-pr-activity'
+      - uses: actions/stale@v11
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          stale-issue-message: "Sorry we have not responded to this issue recently.  We are looking into why."
+          stale-pr-message: "Sorry we have not dealt with this pull request yet.  We will get to it as soon as possible."
+          stale-issue-label: "no-issue-activity"
+          stale-pr-label: "no-pr-activity"
