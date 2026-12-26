@@ -18,7 +18,11 @@ its result is kept. `get` returns a clone of the value and `get_mut` returns
 `&mut T`; both need a mutable `Lazy<T>`. If the calculation panics, nothing is
 kept and the next call runs it again.
 
-`new` takes a boxed `'static` `Fn` closure: a `move` closure that owns what it
+`Lazy<T>` requires both `Clone` and `Default` of `T`, though it never produces a default value. Its
+only functions are `new`, `get` and `get_mut`, and it implements no `Debug`, `Clone`, `Default` or
+`Deref`. The crate is `no_std`, needs `alloc`, and needs Rust 1.58.1 or newer.
+
+`new(calculation: Box<dyn Fn() -> T + Send + Sync>)` takes a boxed `'static` `Fn` closure: a `move` closure that owns what it
 uses is fine, one that borrows a local is not. In a struct field or signature the
 type is `Lazy<T>`. `new` is not `const`, so it cannot initialise a `static` directly.
 `Lazy<T>` is `Send` when `T` is, and `Sync` when `T` is.
