@@ -106,6 +106,140 @@ pub struct ReadmeDoctests;
 #[cfg(doctest)]
 pub struct SendRequiresASendClosure;
 
+/// `T` must implement `Clone`.
+///
+/// Compiles:
+///
+/// ```
+/// use easylazy::Lazy;
+/// #[derive(Clone, Default)]
+/// struct T;
+/// let _ = Lazy::new(Box::new(|| T));
+/// ```
+///
+/// Refused:
+///
+/// ```compile_fail
+/// use easylazy::Lazy;
+/// #[derive(Default)]
+/// struct T;
+/// let _ = Lazy::new(Box::new(|| T));
+/// ```
+#[cfg(doctest)]
+pub struct RequiresClone;
+
+/// `T` must implement `Default`.
+///
+/// Compiles:
+///
+/// ```
+/// use easylazy::Lazy;
+/// #[derive(Clone, Default)]
+/// struct T;
+/// let _ = Lazy::new(Box::new(|| T));
+/// ```
+///
+/// Refused:
+///
+/// ```compile_fail
+/// use easylazy::Lazy;
+/// #[derive(Clone)]
+/// struct T;
+/// let _ = Lazy::new(Box::new(|| T));
+/// ```
+#[cfg(doctest)]
+pub struct RequiresDefault;
+
+/// Reading the value needs a mutable `Lazy`.
+///
+/// Compiles:
+///
+/// ```
+/// use easylazy::Lazy;
+/// let mut lazy = Lazy::new(Box::new(|| 1));
+/// lazy.get();
+/// ```
+///
+/// Refused:
+///
+/// ```compile_fail
+/// use easylazy::Lazy;
+/// let lazy = Lazy::new(Box::new(|| 1));
+/// lazy.get();
+/// ```
+#[cfg(doctest)]
+pub struct RequiresMut;
+
+/// The calculation must be `Sync`.
+///
+/// Compiles:
+///
+/// ```
+/// use easylazy::Lazy;
+/// use std::{cell::Cell, sync::atomic::{AtomicU32, Ordering}};
+/// let n = AtomicU32::new(1);
+/// let _ = Lazy::new(Box::new(move || n.load(Ordering::SeqCst)));
+/// ```
+///
+/// Refused:
+///
+/// ```compile_fail
+/// use easylazy::Lazy;
+/// use std::{cell::Cell, sync::atomic::{AtomicU32, Ordering}};
+/// let n = Cell::new(1);
+/// let _ = Lazy::new(Box::new(move || n.get()));
+/// ```
+#[cfg(doctest)]
+pub struct RequiresASyncCalculation;
+
+/// The calculation may not borrow a local.
+///
+/// Compiles:
+///
+/// ```
+/// use easylazy::Lazy;
+/// fn make() -> Lazy<u32> {
+///     let n = 1;
+///     Lazy::new(Box::new(move || n))
+/// }
+/// ```
+///
+/// Refused:
+///
+/// ```compile_fail
+/// use easylazy::Lazy;
+/// fn make() -> Lazy<u32> {
+///     let n = 1;
+///     Lazy::new(Box::new(|| n))
+/// }
+/// ```
+#[cfg(doctest)]
+pub struct RefusesABorrowingCalculation;
+
+/// `new` is not `const`.
+///
+/// Compiles:
+///
+/// ```
+/// use easylazy::Lazy;
+/// type Calculation = Box<dyn Fn() -> u32 + Send + Sync>;
+/// fn make(f: Calculation) -> Lazy<u32> {
+///     Lazy::new(f)
+/// }
+/// ```
+///
+/// Refused:
+///
+/// ```compile_fail
+/// use easylazy::Lazy;
+/// type Calculation = Box<dyn Fn() -> u32 + Send + Sync>;
+/// const fn make(f: Calculation) -> Lazy<u32> {
+///     Lazy::new(f)
+/// }
+/// ```
+#[cfg(doctest)]
+pub struct NewIsNotConst;
+
 #[cfg(test)]
 mod tests {
     use super::*;
