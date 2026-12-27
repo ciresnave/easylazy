@@ -15,3 +15,6 @@ with those above. Stopped at 2 rounds, not converged; the readme was not re-read
 | ------ | ------ | ------------------------------------------------------------------------------- |
 | 1      | Sonnet | 12; the factual ones answered                                                   |
 | 2      | Sonnet | 7; left: whether the crate is maintained, bounds and signatures not spelled out |
+
+2026-12-27, one Sonnet reader at `0a4103a`, asked for a program that builds a list lazily: it guessed
+nothing, and the program compiled and ran, computing once.
