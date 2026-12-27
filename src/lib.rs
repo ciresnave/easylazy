@@ -152,6 +152,20 @@ mod tests {
     }
 
     #[test]
+    fn a_default_value_is_never_produced() {
+        #[derive(Clone)]
+        struct NoDefault(u8);
+        impl Default for NoDefault {
+            fn default() -> Self {
+                panic!("a default value was asked for")
+            }
+        }
+        let mut lazy = Lazy::new(Box::new(|| NoDefault(7)));
+        assert_eq!(lazy.get().0, 7);
+        assert_eq!(lazy.get_mut().0, 7);
+    }
+
+    #[test]
     fn get_mut_test() {
         let mut my_lazy_variable = Lazy::new(Box::new(|| 2 + 2));
         let value = my_lazy_variable.get_mut();
